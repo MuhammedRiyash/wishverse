@@ -20,7 +20,7 @@ Interactive 3D wishes for the people you love and for every festival. Pick a wis
 
 ## Personalise and share
 - `?to=Ayesha&from=Riyash&msg=...` sets the name, the sender and the message.
-- The photo is shrunk to a tiny JPEG and travels in the link's `#hash`. It is never uploaded and never reaches a server.
+- Sharing gives a short link (`/s/<id>`). The full wish (name, message, small photo) is saved privately in Vercel Blob and the short link redirects to it.
 - Love letters are compressed into `?l=...`.
 - `?q=medium` or `?q=low` reduces particle counts on slow devices. `?t=10` jumps to second 10. **R** replays the animation, **Space** pauses it.
 

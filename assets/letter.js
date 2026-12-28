@@ -1,6 +1,6 @@
 // Love letter studio. Write a letter, pick a template, add a photo, share a link.
-// The letter travels compressed inside the link (?l=...), the photo inside the #hash: nothing is stored on a server.
-import { shrinkPhoto, footer } from '/assets/util.js';
+// The letter is compressed into ?l=..., the photo into the #hash; sharing saves that link privately and sends a short /s/<id> link.
+import { shrinkPhoto, footer, shortLink } from '/assets/util.js';
 
 const TEMPLATES = [
   { id: 'envelope', name: 'Sealed envelope', note: 'break the wax seal' },
@@ -185,7 +185,7 @@ function editor(state) {
     <aside class="panel">
       <header><a class="back" href="/love">← Love</a><a class="back" href="/">All wishes</a></header>
       <h1>Write a <em>love letter</em></h1>
-      <p class="lead">Pick a look, write from the heart, then send the link. Nothing is uploaded: the letter lives inside the link.</p>
+      <p class="lead">Pick a look, write from the heart, then send one short link.</p>
       <div class="field"><span>Template</span></div>
       <div class="tpls">${TEMPLATES.map((t) => `<button class="tpl" data-t="${t.id}"><b>${t.name}</b><small>${t.note}</small></button>`).join('')}</div>
       <div class="two"><label class="field"><span>To</span><input name="to" maxlength="${MAX.to}" placeholder="Their name"></label>
@@ -194,7 +194,7 @@ function editor(state) {
       <div class="two"><label class="field"><span>Closing</span><input name="closing" maxlength="${MAX.closing}" placeholder="Forever yours,"></label>
         <label class="field"><span>P.S. (optional)</span><input name="ps" maxlength="${MAX.ps}" placeholder="Look under your pillow"></label></div>
       <div class="field"><span>Photo (optional)</span><label class="photo"><img alt=""><b>📷 Add a photo of you two</b><input type="file" accept="image/*"><button class="rm" type="button">Remove</button></label></div>
-      <div class="actions"><button class="btn primary" id="share">💌 Share letter</button><button class="btn" id="copy">Copy link</button><a class="btn" id="wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn" id="open" target="_blank" rel="noopener">Open as they will see it ↗</a></div>
+      <div class="actions"><button class="btn primary" id="share">💌 Share letter</button><button class="btn" id="copy">Copy link</button><button class="btn" id="wa">WhatsApp</button><a class="btn" id="open" target="_blank" rel="noopener">Open as they will see it ↗</a></div>
       <div class="linkbox" id="link"></div>
     </aside>
     <main class="preview"><div class="tag">Live preview <button id="play">▶ play animation</button></div><div class="stage"></div></main>
@@ -210,11 +210,17 @@ function editor(state) {
     pick.classList.toggle('has', !!state.photo); pickImg.src = state.photo || '';
     $('.count').textContent = `${state.body.length}/${MAX.body}`;
     render(stage, state, { animate: false });
-    clearTimeout(timer);
+    clearTimeout(timer); $('#link').textContent = 'Preparing your short link…';
     timer = setTimeout(async () => {
-      url = await shareUrl(state); $('#link').textContent = url; $('#open').href = url;
-      $('#wa').href = `https://wa.me/?text=${encodeURIComponent(`💌 ${state.from ? state.from + ' wrote' : 'Someone wrote'} you a letter: ${url}`)}`;
-    }, 150);
+      const long = await shareUrl(state); $('#open').href = long;
+      url = await shortLink(long); if (long === (await shareUrl(state))) $('#link').textContent = url;
+    }, 1800);
+  };
+  const short = async () => shortLink(await shareUrl(state));
+  $('#wa').onclick = async () => {
+    const w = window.open('', '_blank');
+    const link = `https://wa.me/?text=${encodeURIComponent(`💌 ${state.from ? state.from + ' wrote' : 'Someone wrote'} you a letter: ${await short()}`)}`;
+    if (w) w.location = link; else location.href = link;
   };
   inputs.forEach((i) => i.addEventListener('input', () => { state[i.name] = i.value; refresh(); }));
   app.querySelectorAll('.tpl').forEach((b) => (b.onclick = () => { state.tpl = b.dataset.t; refresh(); render(stage, state, { animate: true }); }));
@@ -223,9 +229,9 @@ function editor(state) {
   $('#play').onclick = () => render(stage, state, { animate: true });
   $('#toggle').onclick = () => { const s = $('.studio'); s.classList.toggle('show-preview'); $('#toggle').textContent = s.classList.contains('show-preview') ? '✍️ Edit' : '👀 Preview'; if (s.classList.contains('show-preview')) render(stage, state, { animate: true }); };
   const toast = (t) => { const b = $('#copy'), o = b.textContent; b.textContent = t; setTimeout(() => (b.textContent = o), 1400); };
-  $('#copy').onclick = async () => { await navigator.clipboard.writeText(await shareUrl(state)); toast('Copied ✓'); };
+  $('#copy').onclick = async () => { await navigator.clipboard.writeText(await short()); toast('Copied ✓'); };
   $('#share').onclick = async () => {
-    const u = await shareUrl(state);
+    const u = await short();
     if (navigator.share) { try { await navigator.share({ title: 'A love letter 💌', text: state.to ? `A letter for ${state.to}` : 'A letter for you', url: u }); } catch { /* closed */ } }
     else { await navigator.clipboard.writeText(u); toast('Copied ✓'); }
   };

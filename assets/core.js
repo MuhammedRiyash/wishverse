@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { shrinkPhoto, footer } from './util.js';
+import { shrinkPhoto, footer, shortLink } from './util.js';
 
 export { THREE, shrinkPhoto };
 
@@ -108,14 +108,14 @@ export function boot(cfg) {
   // ---- share sheet
   const back = el('div', 'sheet-back');
   const sheet = el('div', 'sheet', `
-    <h2>Make it yours</h2><p class="sub">Write their name and a note. The link carries it, nothing is stored.</p>
+    <h2>Make it yours</h2><p class="sub">Write their name, a note, add a photo. You get one short link to send.</p>
     <label>For<input name="to" maxlength="40" placeholder="Their name"></label>
     <label>From<input name="from" maxlength="40" placeholder="Your name"></label>
     <label>Message<textarea name="msg" rows="3" maxlength="240" placeholder="${esc(cfg.defaultMsg ?? 'A few words from the heart')}"></textarea></label>
     <label class="photo-pick">Photo <span class="opt">(${esc(cfg.photoHint ?? 'becomes part of the scene')})</span>
       <span class="drop"><img alt=""><b>📷 Choose a photo</b><input type="file" accept="image/*"></span>
       <button type="button" class="rm">Remove photo</button></label>
-    <div class="row"><button class="pill cta" data-a="share">Share</button><button class="pill" data-a="copy">Copy link</button><a class="pill" data-a="wa" target="_blank" rel="noopener">WhatsApp</a></div>
+    <div class="row"><button class="pill cta" data-a="share">Share</button><button class="pill" data-a="copy">Copy link</button><button class="pill" data-a="wa">WhatsApp</button></div>
     <div class="link"></div>`);
   const inputs = [...sheet.querySelectorAll('input[name], textarea[name]')];
   inputs.forEach((i) => (i.value = P[i.name]));
@@ -134,19 +134,32 @@ export function boot(cfg) {
     P.photo = await shrinkPhoto(f); showPick(); sync(); firePhoto(); e.target.value = '';
   };
   pick.querySelector('.rm').onclick = (e) => { e.preventDefault(); P.photo = ''; showPick(); sync(); firePhoto(); };
+  // The short link is prepared in the background as soon as the wish stops changing,
+  // so Share / Copy / WhatsApp respond instantly when tapped.
+  let shortTimer = 0;
+  const prepareShort = () => {
+    clearTimeout(shortTimer); linkBox.textContent = 'Preparing your short link…';
+    const long = shareUrl();
+    shortTimer = setTimeout(async () => { const s = await shortLink(long); if (long === shareUrl()) linkBox.textContent = s; }, 1500);
+  };
+  const short = () => shortLink(shareUrl());
   const sync = () => {
-    const url = shareUrl(); linkBox.textContent = url;
-    wa.href = `https://wa.me/?text=${encodeURIComponent(`${cfg.shareText ?? cfg.title} ✨ ${url}`)}`;
-    history.replaceState(null, '', url.replace(location.origin, ''));
+    history.replaceState(null, '', shareUrl().replace(location.origin, ''));
     renderCard(); card.classList.add('show');
+    if (sheet.classList.contains('open')) prepareShort();
+  };
+  wa.onclick = async () => {
+    const w = window.open('', '_blank');
+    const link = `https://wa.me/?text=${encodeURIComponent(`${cfg.shareText ?? cfg.title} ✨ ${await short()}`)}`;
+    if (w) w.location = link; else location.href = link;
   };
   inputs.forEach((i) => i.addEventListener('input', () => { P[i.name] = clean(i.value, +i.maxLength); sync(); }));
-  const openSheet = (o) => { sheet.classList.toggle('open', o); back.classList.toggle('open', o); if (o) { sync(); inputs[0].focus(); } };
+  const openSheet = (o) => { sheet.classList.toggle('open', o); back.classList.toggle('open', o); if (o) { sync(); prepareShort(); inputs[0].focus(); } };
   shareBtn.onclick = () => openSheet(!sheet.classList.contains('open'));
   back.onclick = () => openSheet(false);
-  sheet.querySelector('[data-a=copy]').onclick = async () => { await navigator.clipboard.writeText(shareUrl()); toast('Link copied'); };
+  sheet.querySelector('[data-a=copy]').onclick = async () => { await navigator.clipboard.writeText(await short()); toast('Link copied'); };
   sheet.querySelector('[data-a=share]').onclick = async () => {
-    const data = { title: cfg.title, text: cfg.shareText ?? cfg.title, url: shareUrl() };
+    const data = { title: cfg.title, text: cfg.shareText ?? cfg.title, url: await short() };
     if (navigator.share) { try { await navigator.share(data); } catch { /* user closed the share sheet */ } }
     else { await navigator.clipboard.writeText(data.url); toast('Link copied'); }
   };

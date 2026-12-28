@@ -45,3 +45,15 @@ export function footer({ inline = false, parent = document.body } = {}) {
     ${LINKS.map(([k, href, label]) => `<a href="${href}" ${k === 'mail' ? '' : 'target="_blank" rel="noopener"'} aria-label="${label}" title="${label}"><svg viewBox="0 0 24 24">${ICONS[k]}</svg></a>`).join('')}`;
   parent.append(f); return f;
 }
+
+const shortCache = new Map();
+/** Turn a long wish link into a short /s/<id> link (saved privately on the server). Falls back to the long link offline. */
+export function shortLink(longUrl) {
+  const u = new URL(longUrl, location.origin), rel = u.pathname + u.search + u.hash;
+  if (!shortCache.has(rel)) {
+    shortCache.set(rel, fetch('/api/share', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url: rel }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status))).then((j) => j.short)
+      .catch(() => { shortCache.delete(rel); return u.toString(); }));
+  }
+  return shortCache.get(rel);
+}
