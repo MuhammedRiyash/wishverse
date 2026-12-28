@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SITE = 'https://wishverse.vercel.app';
+const SITE = 'https://wishverse-gold.vercel.app';
 const THREE = '0.170.0';
 
 export const SECTIONS = {

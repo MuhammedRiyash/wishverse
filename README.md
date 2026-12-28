@@ -2,21 +2,21 @@
 
 Interactive 3D wishes for the people you love and for every festival. Pick a wish, tap **✦ Make it yours**, add their name, a message and a photo, then share one link.
 
-**Live:** https://wishverse.vercel.app
+**Live:** https://wishverse-gold.vercel.app
 
 ## Every wish has its own link
 
 | Love (`/love`) | Festivals (`/festivals`) |
 |---|---|
-| [`/love/garden`](https://wishverse.vercel.app/love/garden): Her Garden 🌸 | [`/festivals/new-year`](https://wishverse.vercel.app/festivals/new-year) 🎆 |
-| [`/love/rose-bouquet`](https://wishverse.vercel.app/love/rose-bouquet): particle roses 🌹 | [`/festivals/pongal`](https://wishverse.vercel.app/festivals/pongal) 🌾 |
-| [`/love/heart`](https://wishverse.vercel.app/love/heart): heart of words ❤️ | [`/festivals/republic-day`](https://wishverse.vercel.app/festivals/republic-day) 🇮🇳 |
-| [`/love/universe`](https://wishverse.vercel.app/love/universe): “I miss you” orbits 🪐 | [`/festivals/independence-day`](https://wishverse.vercel.app/festivals/independence-day) 🪁 |
-| [`/love/sakura`](https://wishverse.vercel.app/love/sakura): Code Sakura 🌳 | [`/festivals/ramadan`](https://wishverse.vercel.app/festivals/ramadan) 🌙 |
-| [`/love/gypsophila`](https://wishverse.vercel.app/love/gypsophila): golden flowers 🌼 | [`/festivals/bakrid`](https://wishverse.vercel.app/festivals/bakrid) ✨ |
-| [`/love/letter`](https://wishverse.vercel.app/love/letter): love letter studio, 8 templates 💌 | [`/festivals/milad-un-nabi`](https://wishverse.vercel.app/festivals/milad-un-nabi) 🕌 |
-| | [`/festivals/christmas`](https://wishverse.vercel.app/festivals/christmas) 🎄 |
-| | [`/festivals/birthday`](https://wishverse.vercel.app/festivals/birthday): blow the candles into your mic 🎂 |
+| [`/love/garden`](https://wishverse-gold.vercel.app/love/garden): Her Garden 🌸 | [`/festivals/new-year`](https://wishverse-gold.vercel.app/festivals/new-year) 🎆 |
+| [`/love/rose-bouquet`](https://wishverse-gold.vercel.app/love/rose-bouquet): particle roses 🌹 | [`/festivals/pongal`](https://wishverse-gold.vercel.app/festivals/pongal) 🌾 |
+| [`/love/heart`](https://wishverse-gold.vercel.app/love/heart): heart of words ❤️ | [`/festivals/republic-day`](https://wishverse-gold.vercel.app/festivals/republic-day) 🇮🇳 |
+| [`/love/universe`](https://wishverse-gold.vercel.app/love/universe): “I miss you” orbits 🪐 | [`/festivals/independence-day`](https://wishverse-gold.vercel.app/festivals/independence-day) 🪁 |
+| [`/love/sakura`](https://wishverse-gold.vercel.app/love/sakura): Code Sakura 🌳 | [`/festivals/ramadan`](https://wishverse-gold.vercel.app/festivals/ramadan) 🌙 |
+| [`/love/gypsophila`](https://wishverse-gold.vercel.app/love/gypsophila): golden flowers 🌼 | [`/festivals/bakrid`](https://wishverse-gold.vercel.app/festivals/bakrid) ✨ |
+| [`/love/letter`](https://wishverse-gold.vercel.app/love/letter): love letter studio, 8 templates 💌 | [`/festivals/milad-un-nabi`](https://wishverse-gold.vercel.app/festivals/milad-un-nabi) 🕌 |
+| | [`/festivals/christmas`](https://wishverse-gold.vercel.app/festivals/christmas) 🎄 |
+| | [`/festivals/birthday`](https://wishverse-gold.vercel.app/festivals/birthday): blow the candles into your mic 🎂 |
 
 ## Personalise and share
 - `?to=Ayesha&from=Riyash&msg=...` sets the name, the sender and the message.
