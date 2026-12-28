@@ -101,14 +101,18 @@ function buildPetals(p, cl, d) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(cl, 3)); g.setAttribute('aDat', new THREE.Float32BufferAttribute(d, 4));
   petals = new THREE.Points(g, new THREE.ShaderMaterial({
     uniforms: { ...U, uGo: { value: 0 } }, vertexColors: true, transparent: true, depthWrite: false,
-    vertexShader: `attribute vec3 aFrom; attribute vec4 aDat; uniform float uTime, uScale, uGo; varying vec3 vCol; varying vec2 vCell; varying float vA;
+    vertexShader: `attribute vec3 aFrom; attribute vec4 aDat; uniform float uTime, uScale, uGo; varying vec3 vCol; varying vec2 vCell; varying float vA, vDot;
       void main(){ float w = smoothstep(aDat.z * 0.5, aDat.z * 0.5 + 0.5, uGo);
         vec3 P = mix(aFrom + vec3(0., w * 4., 0.), position, w * w);
-        P.z += sin(position.x * 1.2 - uTime * 2.) * 0.2 * w; vA = step(0.001, uGo);
+        vDot = step(1.5, aDat.w);                                        // photo pixels are drawn as crisp dots
+        P.z += sin(position.x * 1.2 - uTime * 2.) * 0.2 * w * (1. - vDot * .85); vA = step(0.001, uGo);
         vec4 mv = modelViewMatrix * vec4(P, 1.); gl_Position = projectionMatrix * mv;
-        gl_PointSize = min(aDat.x * uScale / -mv.z, 40.); vCol = color; vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.)); }`,
-    fragmentShader: `uniform sampler2D uTex; varying vec3 vCol; varying vec2 vCell; varying float vA;
-      void main(){ if (vA < .5) discard; vec4 t = texture2D(uTex, (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.); if (t.a < 0.05) discard; gl_FragColor = vec4(vCol * t.rgb * 0.9, t.a); }`,
+        // a photo dot grows from a petal-sized speck to exactly fill its grid cell once it has arrived
+        gl_PointSize = min(aDat.x * uScale / -mv.z * (1. + vDot * .6 * (1. - w)), 40.); vCol = color; vCell = vec2(mod(aDat.y, 2.), floor(aDat.y / 2.)); }`,
+    fragmentShader: `uniform sampler2D uTex; varying vec3 vCol; varying vec2 vCell; varying float vA, vDot;
+      void main(){ if (vA < .5) discard;
+        if (vDot > .5) { vec2 c = abs(gl_PointCoord - .5); if (max(c.x, c.y) > .5) discard; gl_FragColor = vec4(vCol, 1.); return; }
+        vec4 t = texture2D(uTex, (vCell + vec2(gl_PointCoord.x, 1. - gl_PointCoord.y)) / 2.); if (t.a < 0.05) discard; gl_FragColor = vec4(vCol * t.rgb * 0.9, t.a); }`,
   }));
   scene.add(petals);
 }
@@ -118,15 +122,17 @@ async function nameBouquet(still = () => true) {
   for (let i = 0; i < count; i++) { points[i * 3 + 1] += 4.2; c.set(COLOURS[i % 5]).toArray(cl, i * 3); d.push(0.2 + Math.random() * 0.12, Math.floor(Math.random() * 4), Math.random(), 0); }
   if (still()) buildPetals(points, cl, d);
 }
+let photoShown = false;
 function photoBouquet(img) {
-  const { points, colours, count } = photoPoints(img, { width: 6.5, count: 7000, round: false }), d = [];
-  for (let i = 0; i < count; i++) { points[i * 3 + 1] += 4.3; d.push(0.12 + Math.random() * 0.06, Math.floor(Math.random() * 4), Math.random(), 0); }
-  buildPetals(points, colours, d);
+  const cols = Math.round(Math.min(img.width, 170 * Math.sqrt(Q)));
+  const { points, colours, count, cell } = photoPoints(img, { width: 6.5, grid: cols, round: false }), d = new Float32Array(count * 4);
+  for (let i = 0; i < count; i++) { points[i * 3 + 1] += 4.9; d.set([cell * 1.08, 0, Math.random(), 2], i * 4); }
+  buildPetals(points, colours, d); photoShown = true;
 }
 let gen = 0;
 ctx.onPhoto(async (img, byUser) => {
   const g = ++gen;
-  if (img) photoBouquet(img); else await nameBouquet(() => g === gen);
+  if (img) photoBouquet(img); else { photoShown = false; await nameBouquet(() => g === gen); }
   if (byUser && ctx.t > SPIRAL) ctx.replay();
 });
 
@@ -144,6 +150,8 @@ ctx.onFrame((t, dt, T) => {
     else { camera.position.copy(rest); controls.target.set(0, 4.2, 0); controls.enabled = true; }
   }
   if (petals) petals.material.uniforms.uGo.value = Math.max(0, (t - SPIRAL) / 3.5);
+  // bloom would smear the photo: ease it down while the picture forms
+  ctx.bloom.strength = photoShown ? 0.5 - 0.38 * ss(SPIRAL + 1.5, END, t) : 0.5;
   for (const b of bf) {
     const u = b.userData, a = u.a + T * u.sp;
     b.position.set(Math.cos(a) * u.r, u.h + Math.sin(T * 1.3 + u.a) * 0.2, Math.sin(a) * u.r);

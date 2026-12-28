@@ -4,7 +4,7 @@ import { put } from '@vercel/blob';
 import { randomBytes } from 'node:crypto';
 
 const ALLOWED = /^\/(love|festivals)\/[a-z-]+(\?[^\s]*)?(#[^\s]*)?$/;
-const MAX = 24000;
+const MAX = 200000;   // room for a 360px photo in the link's #hash
 const ALPHABET = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newId = () => [...randomBytes(8)].map((b) => ALPHABET[b % ALPHABET.length]).join('');
 

@@ -19,7 +19,22 @@ export const P = { to: clean(qs.get('to'), 40), from: clean(qs.get('from'), 40),
 export const loadImage = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 
 /** Turn a photo into coloured points: { points, colours, count }, `width` world units wide, centred on 0. */
-export function photoPoints(img, { width = 6, count = 6000, darkCut = 0.06, round = true } = {}) {
+export function photoPoints(img, { width = 6, count = 6000, darkCut = 0.06, round = true, grid = 0 } = {}) {
+  if (grid) {
+    // One point per pixel of a grid-downscaled copy: an evenly packed, sharp picture.
+    const W = Math.round(grid), H = Math.round(W * img.height / img.width), c = document.createElement('canvas');
+    c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, 0, 0, W, H);
+    const px = x.getImageData(0, 0, W, H).data, cell = width / W, pts = new Float32Array(W * H * 3), col = new Float32Array(W * H * 3);
+    let n = 0;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = (j * W + i) * 4;
+      if (round && ((i + 0.5) / W - 0.5) ** 2 + ((j + 0.5) / H - 0.5) ** 2 > 0.25) continue;
+      pts.set([(i + 0.5 - W / 2) * cell, (H / 2 - j - 0.5) * cell, 0], n * 3);
+      col.set([(px[k] / 255) ** 2.2, (px[k + 1] / 255) ** 2.2, (px[k + 2] / 255) ** 2.2], n * 3); n++;   // sRGB -> linear
+    }
+    return { points: pts.subarray(0, n * 3), colours: col.subarray(0, n * 3), count: n, cell };
+  }
   const W = 140, H = Math.round(W * img.height / img.width), c = document.createElement('canvas');
   c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, W, H);
   const px = x.getImageData(0, 0, W, H).data, pts = [], col = [], s = width / W;
@@ -131,7 +146,7 @@ export function boot(cfg) {
   showPick();
   pick.querySelector('input').onchange = async (e) => {
     const f = e.target.files[0]; if (!f) return;
-    P.photo = await shrinkPhoto(f); showPick(); sync(); firePhoto(); e.target.value = '';
+    P.photo = await shrinkPhoto(f, 360, 0.85); showPick(); sync(); firePhoto(); e.target.value = '';
   };
   pick.querySelector('.rm').onclick = (e) => { e.preventDefault(); P.photo = ''; showPick(); sync(); firePhoto(); };
   // The short link is prepared in the background as soon as the wish stops changing,
