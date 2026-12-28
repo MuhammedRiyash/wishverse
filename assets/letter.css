@@ -58,7 +58,7 @@ button { font: inherit; }
   .preview { display: none; }
   .studio.show-preview .panel { display: none; }
   .studio.show-preview .preview { display: block; }
-  .mobile-toggle { display: inline-flex; position: fixed; z-index: 30; right: 14px; bottom: 14px; flex: none; }
+  .mobile-toggle { display: inline-flex; position: fixed; z-index: 30; right: 14px; bottom: 64px; flex: none; }
 }
 
 /* ---------------------------------------------------------------- viewer */

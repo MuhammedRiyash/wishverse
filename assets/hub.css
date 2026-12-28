@@ -41,3 +41,9 @@ main { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
 .xp small { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .xp .go { margin-top: 14px; font: 600 13px/1 var(--sans); color: var(--a); }
 @media (prefers-reduced-motion: reduce) { .xp, .xp .glow { transition: none; } }
+@media (max-width: 600px) {
+  .how { flex-direction: column; align-items: stretch; max-width: 340px; margin-left: auto; margin-right: auto; }
+  .how li { border-radius: 16px; text-align: left; }
+  .how em { white-space: nowrap; }
+  .top nav a { padding: 8px 8px; font-size: 13px; }
+}

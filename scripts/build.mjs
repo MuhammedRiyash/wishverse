@@ -107,7 +107,7 @@ const listPage = ({ title, desc, path, heading, sub, groups }) => `${head({ titl
     <p class="eyebrow">${esc(sub)}</p>
     <h1>${heading}</h1>
     <p class="lead">${esc(desc)}</p>
-    <ol class="how"><li><b>1</b>Pick a wish</li><li><b>2</b>Tap <em>✦ Make it yours</em>: name, message, photo</li><li><b>3</b>Share the link. Nothing is uploaded.</li></ol>
+    <ol class="how"><li><b>1</b><span>Pick a wish</span></li><li><b>2</b><span>Tap <em>✦ Make it yours</em>: name, message, photo</span></li><li><b>3</b><span>Share one short link</span></li></ol>
   </section>
   ${groups.map(([k, items]) => `<section class="group" id="${k}"><div class="ghead"><h2>${SECTIONS[k].emoji} ${esc(SECTIONS[k].title)}</h2><a href="/${k}">/${k}</a></div><p>${esc(SECTIONS[k].blurb)}</p>
   <div class="grid">${items.map(card).join('\n')}</div></section>`).join('\n')}

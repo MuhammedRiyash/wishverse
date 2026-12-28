@@ -6,7 +6,7 @@ import { crescent, lantern, mosque } from './_islamic.js';
 const ctx = boot({
   eyebrow: 'رمضان كريم · the holy month', title: 'Ramadan Kareem',
   accent: '#ffc870', accent2: '#8fd3ff', background: '#050616', fov: 45, camera: [0, 5, 34], target: [0, 10, 0], bloom: [0.85, 0.5, 0.35],
-  revealAt: 10, cardTop: true, greeting: (n) => `Dear ${n}, Ramadan Mubarak!`,
+  revealAt: 10, greeting: (n) => `Dear ${n}, Ramadan Mubarak!`,
   defaultMsg: 'May this blessed month fill your home with peace, your heart with light, and your duas with answers.', shareText: 'Ramadan Kareem 🌙',
   photoHint: 'glows beside the crescent',
 });

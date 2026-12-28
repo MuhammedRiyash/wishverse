@@ -85,6 +85,14 @@ export function boot(cfg) {
   const scene = new THREE.Scene(); scene.background = new THREE.Color(cfg.background ?? '#000');
   if (cfg.fog) scene.fog = cfg.fog;
   const camera = new THREE.PerspectiveCamera(cfg.fov ?? 45, innerWidth / innerHeight, 0.05, 600);
+  // Scenes are framed for landscape. On tall (phone) screens widen the vertical FOV so the
+  // same horizontal view fits, instead of cropping the sides.
+  const fitFov = () => {
+    const base = cfg.fov ?? 45, a = innerWidth / innerHeight, ref = 1.25;
+    camera.fov = a >= ref ? base : Math.min(95, 2 * Math.atan(Math.tan(base * Math.PI / 360) * ref / a) * 180 / Math.PI);
+    camera.aspect = a; camera.updateProjectionMatrix();
+  };
+  fitFov();
   camera.position.set(...(cfg.camera ?? [0, 2, 10]));
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.target.set(...(cfg.target ?? [0, 0, 0]));
@@ -116,7 +124,7 @@ export function boot(cfg) {
     card.innerHTML = `<button class="close" aria-label="Hide">✕</button>
       ${P.photo ? `<img class="avatar" src="${P.photo}" alt="">` : ''}
       <div class="eyebrow">${esc(cfg.eyebrow ?? '')}</div>
-      <h1>${esc(cfg.title)}</h1>
+      <h1>${esc(cfg.title).replace(/-/g, '\u2011')}</h1>
       ${line ? `<p class="to">${esc(line)}</p>` : ''}
       ${msg ? `<p class="msg">${esc(msg)}</p>` : ''}
       ${P.from ? `<p class="from">— ${esc(P.from)}</p>` : ''}`;
@@ -214,7 +222,7 @@ export function boot(cfg) {
       if (cardShown) return;
       cardShown = true; card.classList.remove('mini'); card.classList.add('show');
       // after a moment the card tucks into a small pill so the scene is fully visible; tap it to read again
-      clearTimeout(ctx._mini); ctx._mini = setTimeout(() => { if (!sheet.classList.contains('open')) card.classList.add('mini'); }, cfg.cardFor ?? 7000);
+      clearTimeout(ctx._mini); ctx._mini = setTimeout(() => { if (!sheet.classList.contains('open')) card.classList.add('mini'); }, cfg.cardFor ?? 5000);
     },
     hideCard() { card.classList.remove('show'); },
     seek(s) { t = s; },
@@ -227,7 +235,7 @@ export function boot(cfg) {
     if (e.code === 'Space') { paused = !paused; e.preventDefault(); }
   });
   addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    fitFov();
     renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
     ctx.onResize?.();
   });

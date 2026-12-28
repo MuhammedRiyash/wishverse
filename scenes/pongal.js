@@ -5,7 +5,7 @@ import { boot, THREE, Q, ss, lerp, glowTexture, textPoints, morphPoints, photoMo
 const ctx = boot({
   eyebrow: 'thai pongal · harvest festival', title: 'Pongalo Pongal!',
   accent: '#ffb627', accent2: '#ff6b35', background: '#1a0d1f', fov: 40, camera: [0, 4.2, 13], target: [0, 1.4, 0], bloom: [0.35, 0.4, 0.85],
-  exposure: 0.9, revealAt: 11, cardTop: true, minDistance: 5, maxDistance: 26,
+  exposure: 0.9, revealAt: 11, minDistance: 5, maxDistance: 26,
   greeting: (n) => `Dear ${n}, இனிய பொங்கல் நல்வாழ்த்துக்கள்!`,
   defaultMsg: 'May your home overflow with joy, like the pongal pot. Happy harvest!', shareText: 'Pongalo Pongal! 🌾☀️',
   photoHint: 'rises as the morning sun',

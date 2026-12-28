@@ -7,7 +7,7 @@ import { crescent, mosque, starPatternTexture } from './_islamic.js';
 const ctx = boot({
   eyebrow: 'ميلاد النبي ﷺ · 12 rabi al-awwal', title: 'Eid Milad-un-Nabi Mubarak',
   accent: '#3ddc84', accent2: '#ffd27a', background: '#03100a', fov: 45, camera: [0, 5, 36], target: [0, 11, 0], bloom: [0.9, 0.55, 0.3],
-  revealAt: 10, cardTop: true, greeting: (n) => `Dear ${n}, Eid Milad-un-Nabi Mubarak!`,
+  revealAt: 10, greeting: (n) => `Dear ${n}, Eid Milad-un-Nabi Mubarak!`,
   defaultMsg: 'May the light of the Prophet’s ﷺ teachings of mercy, kindness and peace fill your heart and home.', shareText: 'Eid Milad-un-Nabi Mubarak 🌙',
   photoHint: 'glows among the rising lights',
 });

@@ -5,7 +5,7 @@ import { boot, THREE, P, Q, ss, lerp, glowTexture, fireworks, textPoints, morphP
 const ctx = boot({
   eyebrow: 'make a wish', title: P.to ? `Happy Birthday, ${P.to}!` : 'Happy Birthday!',
   accent: '#ff7ab6', accent2: '#7cf0ff', background: '#07050f', fov: 40, camera: [0, 4, 12], target: [0, 2.2, 0], bloom: [0.7, 0.5, 0.45],
-  cardTop: true, greeting: (n) => `Dear ${n}, may all your wishes come true 🎂`, minDistance: 5, maxDistance: 24,
+  greeting: (n) => `Dear ${n}, may all your wishes come true 🎂`, minDistance: 5, maxDistance: 24,
   defaultMsg: 'Another trip around the sun, and you made it brighter for all of us.', shareText: 'Happy Birthday! 🎂 Make a wish…',
   hint: 'make a wish · then blow (or tap the button)', photoHint: 'appears after the candles go out',
 });
@@ -75,9 +75,9 @@ const photoGroup = scene.children[scene.children.length - 1];
 // ---- blow!
 let blownAt = -1;
 const btn = document.createElement('button'); btn.className = 'pill cta'; btn.innerHTML = '🎂 <span class="lbl">Blow the candles</span>';
-btn.style.cssText = 'position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:9;height:52px;padding:0 26px;font-size:16px';
+btn.style.cssText = 'position:fixed;left:50%;bottom:max(64px, calc(env(safe-area-inset-bottom) + 64px));transform:translateX(-50%);z-index:9;height:52px;padding:0 26px;font-size:16px;white-space:nowrap';
 const mic = document.createElement('button'); mic.className = 'pill'; mic.innerHTML = '🎤 <span class="lbl">Blow into mic</span>';
-mic.style.cssText = 'position:fixed;left:50%;bottom:100px;transform:translateX(-50%);z-index:9';
+mic.style.cssText = 'position:fixed;left:50%;bottom:128px;transform:translateX(-50%);z-index:9;white-space:nowrap';
 document.body.append(btn, mic);
 function blow() {
   if (blownAt >= 0) return; blownAt = ctx.t; btn.style.display = mic.style.display = 'none';
