@@ -32,8 +32,8 @@ const fill = new THREE.DirectionalLight(0xfff0dd, 0.4); fill.position.set(4, 6, 
 // courtyard floor (smeared with cow-dung wash, terracotta tone)
 const floorTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); x.fillStyle = '#5a3a22'; x.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2000; i++) { x.fillStyle = `rgba(${Math.random() < 0.5 ? '40,24,12' : '110,76,46'},.15)`; x.beginPath(); x.arc(Math.random() * 256, Math.random() * 256, Math.random() * 6, 0, 7); x.fill(); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(8, 8); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 64), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(30, 30); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const ground = new THREE.Mesh(new THREE.CircleGeometry(150, 96), new THREE.MeshStandardMaterial({ map: floorTex, roughness: 1 })); ground.rotation.x = -Math.PI / 2; scene.add(ground);
 
 // distant paddy fields + palms silhouettes
 for (let i = 0; i < 26; i++) {
@@ -47,13 +47,13 @@ for (let i = 0; i < 26; i++) {
 const KU = { uDraw: { value: 0 } };
 {
   const dots = [], N = 7, s = 0.55;
-  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (Math.abs(i - 3) + Math.abs(j - 3) <= 4) dots.push((i - 3) * s, 0.02, (j - 3) * s + 3.2);
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (Math.abs(i - 3) + Math.abs(j - 3) <= 4) dots.push((i - 3) * s, 0.02, (j - 3) * s + 4.4);
   const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3));
   scene.add(new THREE.Points(dg, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09 })));
   const line = [], prog = [], M = 2400;
   for (let i = 0; i <= M; i++) { const th = i / M * Math.PI * 2, r = 1.55 + 0.42 * Math.cos(8 * th) + 0.15 * Math.cos(16 * th);
-    line.push(Math.cos(th) * r, 0.025, Math.sin(th) * r + 3.2); prog.push(i / M); }
-  for (let i = 0; i <= M; i++) { const th = i / M * Math.PI * 2, r = 0.75 + 0.3 * Math.sin(4 * th); line.push(Math.cos(th) * r, 0.025, Math.sin(th) * r + 3.2); prog.push(0.5 + i / M * 0.5); }
+    line.push(Math.cos(th) * r, 0.025, Math.sin(th) * r + 4.4); prog.push(i / M); }
+  for (let i = 0; i <= M; i++) { const th = i / M * Math.PI * 2, r = 0.75 + 0.3 * Math.sin(4 * th); line.push(Math.cos(th) * r, 0.025, Math.sin(th) * r + 4.4); prog.push(0.5 + i / M * 0.5); }
   const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(line, 3)); lg.setAttribute('aP', new THREE.Float32BufferAttribute(prog, 1));
   scene.add(new THREE.Points(lg, new THREE.ShaderMaterial({ uniforms: KU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `attribute float aP; uniform float uDraw; varying float vA; void main(){ vA = step(aP, uDraw) + smoothstep(.03, 0., abs(aP-uDraw))*2.; vec4 mv = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*mv; gl_PointSize = 26./-mv.z; }`,
@@ -62,7 +62,7 @@ const KU = { uDraw: { value: 0 } };
   const fp = [], fc = [], fa = [], cols = ['#ff2f6d', '#ffb627', '#2ec4b6', '#7b2ff7', '#ff6b35'].map((h) => new THREE.Color(h));
   for (let i = 0; i < 9000 * Q; i++) { const th = Math.random() * Math.PI * 2, rr = 1.55 + 0.42 * Math.cos(8 * th), r = Math.sqrt(Math.random()) * rr * 0.97;
     if (r < 0.75 + 0.3 * Math.sin(4 * th) + 0.04) continue;
-    fp.push(Math.cos(th) * r, 0.02, Math.sin(th) * r + 3.2); cols[Math.floor((th / (Math.PI * 2)) * 16) % cols.length].toArray(fc, fc.length); fa.push(0.45 + Math.random() * 0.1 + (th / (Math.PI * 2)) * 0.1); }
+    fp.push(Math.cos(th) * r, 0.02, Math.sin(th) * r + 4.4); cols[Math.floor((th / (Math.PI * 2)) * 16) % cols.length].toArray(fc, fc.length); fa.push(0.45 + Math.random() * 0.1 + (th / (Math.PI * 2)) * 0.1); }
   const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3)); fg.setAttribute('aP', new THREE.Float32BufferAttribute(fa, 1));
   scene.add(new THREE.Points(fg, new THREE.ShaderMaterial({ uniforms: KU, vertexColors: true, transparent: true, depthWrite: false,
     vertexShader: `attribute float aP; uniform float uDraw; varying float vA; varying vec3 vC; void main(){ vC = color; vA = smoothstep(aP, aP + .25, uDraw - .5); vec4 mv = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*mv; gl_PointSize = 30./-mv.z; }`,
@@ -126,8 +126,8 @@ for (const s of [-1, 1]) {
 
 // sun + text
 const sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('rgba(255,230,160,1)', 'rgba(255,140,40,0)', 128), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-sun.scale.setScalar(16); scene.add(sun);
-const SUN_END = new THREE.Vector3(0, 9.5, -45);
+sun.scale.setScalar(10); scene.add(sun);
+const SUN_END = new THREE.Vector3(-16, 9.5, -45);
 photoMorph(ctx, { position: SUN_END.toArray(), width: 9, at: 9.5, dur: 3, count: 9000, size: 0.3, spread: 30 });
 let title = null;
 (async () => {
@@ -140,7 +140,7 @@ let title = null;
 ctx.onFrame((t, dt, T) => {
   const dawn = ss(0.5, 12, t);
   skyU.uK.value = dawn; hemi.intensity = lerp(0.2, 1.1, dawn); sunL.intensity = 2.2 * ss(3, 10, t);
-  sun.position.set(0, lerp(-4, SUN_END.y, ss(1, 11, t)), SUN_END.z);
+  sun.position.set(SUN_END.x, lerp(-4, SUN_END.y, ss(1, 11, t)), SUN_END.z);
   KU.uDraw.value = ss(0.3, 5.5, t) * 1.6;
   const flame = ss(2, 3, t); fireM.opacity = flame; fireL.intensity = flame * (4 + Math.sin(T * 20) * 0.8 + Math.sin(T * 7) * 0.6) * (1 - dawn * 0.5);
   for (let i = 0; i < NF; i++) { const a = fd[i * 3], ph = (T * fd[i * 3 + 2] + fd[i * 3 + 1]) % 1;
@@ -148,5 +148,5 @@ ctx.onFrame((t, dt, T) => {
   fireG.attributes.position.needsUpdate = true;
   OU.uT.value = T; OU.uFlow.value = ss(5.5, 9, t);
   if (title) { const u = title.userData.u; u.uTime.value = T; u.uK.value = ss(7.5, 10.5, t); }
-  if (!ctx.manual) { const a = Math.sin(t * 0.08) * 0.5; const r = lerp(13, 9.5, ss(0, 12, t)); camera.position.set(Math.sin(a) * r, lerp(4.2, 3.2, ss(0, 12, t)), Math.cos(a) * r); controls.target.set(0, lerp(1.4, 2.4, ss(6, 12, t)), 0); }
+  if (!ctx.manual) { const a = Math.sin(t * 0.08) * 0.5; const r = lerp(15, 12.5, ss(0, 12, t)); camera.position.set(Math.sin(a) * r, lerp(5.5, 5, ss(0, 12, t)), Math.cos(a) * r); controls.target.set(0, lerp(1.2, 1.8, ss(6, 12, t)), 1.5); }
 });

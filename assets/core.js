@@ -90,6 +90,8 @@ export function boot(cfg) {
   controls.enableDamping = true; controls.target.set(...(cfg.target ?? [0, 0, 0]));
   controls.autoRotate = !!cfg.autoRotate; controls.autoRotateSpeed = cfg.autoRotateSpeed ?? 0.6;
   controls.minDistance = cfg.minDistance ?? 1; controls.maxDistance = cfg.maxDistance ?? 120;
+  // the camera can never dip under the ground
+  controls.minPolarAngle = cfg.minPolar ?? 0; controls.maxPolarAngle = cfg.maxPolar ?? Math.PI / 2 - 0.04;
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const [bs, br, bt] = cfg.bloom ?? [0.6, 0.45, 0.6];
@@ -118,9 +120,10 @@ export function boot(cfg) {
       ${line ? `<p class="to">${esc(line)}</p>` : ''}
       ${msg ? `<p class="msg">${esc(msg)}</p>` : ''}
       ${P.from ? `<p class="from">— ${esc(P.from)}</p>` : ''}`;
-    card.querySelector('.close').onclick = () => card.classList.remove('show');
+    card.querySelector('.close').onclick = (e) => { e.stopPropagation(); card.classList.add('mini'); };
   };
   renderCard();
+  card.addEventListener("click", () => { if (card.classList.contains("mini")) { card.classList.remove("mini"); clearTimeout(ctx._mini); } });
 
   // ---- share sheet
   const back = el('div', 'sheet-back');
@@ -162,7 +165,7 @@ export function boot(cfg) {
   };
   const short = () => shortLink(shareUrl());
   const sync = () => {
-    renderCard(); card.classList.add('show');
+    renderCard(); card.classList.remove("mini"); card.classList.add("show");
     if (sheet.classList.contains('open')) prepareShort();
   };
   wa.onclick = async () => {
@@ -207,7 +210,12 @@ export function boot(cfg) {
     onPhoto: (fn) => { photoFns.push(fn); fn(photoImg); },
     openSheet: () => openSheet(true),
     replay() { t = 0; ctx.manual = false; cardShown = false; card.classList.remove('show'); replays.forEach((f) => f()); },
-    showCard() { if (!cardShown) { cardShown = true; card.classList.add('show'); } },
+    showCard() {
+      if (cardShown) return;
+      cardShown = true; card.classList.remove('mini'); card.classList.add('show');
+      // after a moment the card tucks into a small pill so the scene is fully visible; tap it to read again
+      clearTimeout(ctx._mini); ctx._mini = setTimeout(() => { if (!sheet.classList.contains('open')) card.classList.add('mini'); }, cfg.cardFor ?? 7000);
+    },
     hideCard() { card.classList.remove('show'); },
     seek(s) { t = s; },
   };
