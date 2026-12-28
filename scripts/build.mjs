@@ -37,7 +37,13 @@ const fontsLink = (extra = []) => {
   return `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fam.map((f) => 'family=' + f).join('&')}&display=swap">`;
 };
-const head = ({ title, desc, path, image, extraFonts = [], css = '/assets/core.css', three = false }) => `<!DOCTYPE html>
+// Fetch three.js, its post-processing chain and our runtime in parallel instead of one import after another.
+const CDN = `https://cdn.jsdelivr.net/npm/three@${THREE}`;
+const PRELOAD = [`${CDN}/build/three.module.js`,
+  ...['controls/OrbitControls', 'postprocessing/EffectComposer', 'postprocessing/RenderPass', 'postprocessing/UnrealBloomPass', 'postprocessing/OutputPass',
+    'postprocessing/Pass', 'postprocessing/ShaderPass', 'postprocessing/MaskPass', 'shaders/CopyShader', 'shaders/LuminosityHighPassShader', 'shaders/OutputShader']
+    .map((m) => `${CDN}/examples/jsm/${m}.js`), '/assets/core.js', '/assets/util.js'];
+const head = ({ title, desc, path, image, extraFonts = [], css = '/assets/core.css', three = false, scene = '' }) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -57,7 +63,9 @@ const head = ({ title, desc, path, image, extraFonts = [], css = '/assets/core.c
 <meta name="twitter:card" content="summary_large_image">
 ${fontsLink(extraFonts)}
 <link rel="stylesheet" href="${css}">
-${three ? `<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@${THREE}/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@${THREE}/examples/jsm/" } }</script>` : ''}
+${three ? `<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@${THREE}/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@${THREE}/examples/jsm/" } }</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+${[...PRELOAD, ...(scene ? [`/scenes/${scene}.js`] : [])].map((u) => `<link rel="modulepreload" href="${u}" crossorigin>`).join('\n')}` : ''}
 </head>`;
 
 const out = (path, html) => { const f = join(ROOT, path, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, html); };
@@ -77,7 +85,7 @@ for (const p of PAGES) {
 `);
     continue;
   }
-  out(url(p), `${head({ title: `${p.name} · Wishverse`, desc: p.desc, path: url(p), image: og(p), extraFonts: p.fonts, three: true })}
+  out(url(p), `${head({ title: `${p.name} · Wishverse`, desc: p.desc, path: url(p), image: og(p), extraFonts: p.fonts, three: true, scene: p.slug })}
 <body>
 <noscript>This wish needs JavaScript and WebGL.</noscript>
 <script type="module" src="/scenes/${p.slug}.js"></script>

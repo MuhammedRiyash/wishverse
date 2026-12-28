@@ -46,6 +46,17 @@ export function footer({ inline = false, parent = document.body } = {}) {
   parent.append(f); return f;
 }
 
+/** Show the short /s/<id> link in the address bar (keeps the page as it is). */
+export function showShortInAddressBar(shortUrl) {
+  const m = /\/s\/([A-Za-z0-9]{6,12})$/.exec(shortUrl ?? '');
+  if (m) history.replaceState(null, '', `/s/${m[1]}`);
+}
+/** When the page was opened through a short link (?s=<id>), put the short link back in the address bar. */
+export function restoreShortFromQuery() {
+  const s = new URLSearchParams(location.search).get('s');
+  if (s && /^[A-Za-z0-9]{6,12}$/.test(s)) history.replaceState(null, '', `/s/${s}`);
+}
+
 const shortCache = new Map();
 /** Turn a long wish link into a short /s/<id> link (saved privately on the server). Falls back to the long link offline. */
 export function shortLink(longUrl) {

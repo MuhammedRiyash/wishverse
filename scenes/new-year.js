@@ -2,10 +2,13 @@
 // and the sky fills with fireworks (tap anywhere to launch your own).
 import { boot, THREE, P, Q, ss, stars, fireworks, textPoints, morphPoints, photoMorph } from '/assets/core.js';
 
-const now = new Date(), YEAR = now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
+const now = new Date(), asked = new URLSearchParams(location.search).get('year');
+const validYear = (y) => /^\d{4}$/.test(y ?? '') && +y >= 1900 && +y <= 2999;
+const YEAR = validYear(asked) ? +asked : now.getMonth() >= 9 ? now.getFullYear() + 1 : now.getFullYear();
 const ctx = boot({
+  fields: [{ name: 'year', label: 'Year', max: 4, inputmode: 'numeric', placeholder: String(YEAR), reload: true, valid: (y) => !y || validYear(y), invalidText: 'Enter a year like 2027' }],
   eyebrow: 'midnight · ' + YEAR, title: `Happy New Year ${YEAR}`,
-  accent: '#ffd166', accent2: '#7cc6ff', background: '#03040c', fov: 50, camera: [0, 6, 34], target: [0, 9, 0], bloom: [1.1, 0.55, 0.15],
+  accent: '#ffd166', accent2: '#7cc6ff', background: '#03040c', fov: 50, camera: [0, 6, 34], target: [0, 9, 0], bloom: [0.75, 0.5, 0.35],
   revealAt: 9, greeting: (n) => `To ${n}, here’s to a year as bright as you.`,
   defaultMsg: 'New year, same us, bigger dreams. Cheers to every moment ahead!', shareText: `Happy New Year ${YEAR} 🎆`,
   hint: 'tap the sky to launch fireworks', photoHint: 'shines over the city',

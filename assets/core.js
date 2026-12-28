@@ -6,7 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { shrinkPhoto, footer, shortLink } from './util.js';
+import { shrinkPhoto, footer, shortLink, showShortInAddressBar, restoreShortFromQuery } from './util.js';
 
 export { THREE, shrinkPhoto };
 
@@ -56,7 +56,6 @@ export const rng = (s) => () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0
 
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const words = (s) => esc(s).split(' ').map((w, i) => `<span style="transition-delay:${0.15 + i * 0.07}s">${w}</span>`).join(' ');
 
 function toast(text) {
   let t = document.querySelector('.toast'); if (!t) { t = el('div', 'toast'); document.body.append(t); }
@@ -71,6 +70,9 @@ function toast(text) {
  * }
  */
 export function boot(cfg) {
+  const BASE_PATH = location.pathname;   // the address bar may later show /s/<id> instead
+  const fieldNames = (cfg.fields ?? []).map((f) => f.name);
+  for (const n of fieldNames) P[n] = clean(qs.get(n), 20);
   const root = document.documentElement.style;
   if (cfg.accent) root.setProperty('--accent', cfg.accent);
   if (cfg.accent2) root.setProperty('--accent2', cfg.accent2);
@@ -112,7 +114,7 @@ export function boot(cfg) {
     card.innerHTML = `<button class="close" aria-label="Hide">✕</button>
       ${P.photo ? `<img class="avatar" src="${P.photo}" alt="">` : ''}
       <div class="eyebrow">${esc(cfg.eyebrow ?? '')}</div>
-      <h1 class="reveal">${words(cfg.title)}</h1>
+      <h1>${esc(cfg.title)}</h1>
       ${line ? `<p class="to">${esc(line)}</p>` : ''}
       ${msg ? `<p class="msg">${esc(msg)}</p>` : ''}
       ${P.from ? `<p class="from">— ${esc(P.from)}</p>` : ''}`;
@@ -126,6 +128,7 @@ export function boot(cfg) {
     <h2>Make it yours</h2><p class="sub">Write their name, a note, add a photo. You get one short link to send.</p>
     <label>For<input name="to" maxlength="40" placeholder="Their name"></label>
     <label>From<input name="from" maxlength="40" placeholder="Your name"></label>
+    ${(cfg.fields ?? []).map((f) => `<label>${esc(f.label)}<input name="${f.name}" maxlength="${f.max ?? 20}" inputmode="${f.inputmode ?? 'text'}" placeholder="${esc(f.placeholder ?? '')}"></label>`).join('')}
     <label>Message<textarea name="msg" rows="3" maxlength="240" placeholder="${esc(cfg.defaultMsg ?? 'A few words from the heart')}"></textarea></label>
     <label class="photo-pick">Photo <span class="opt">(${esc(cfg.photoHint ?? 'becomes part of the scene')})</span>
       <span class="drop"><img alt=""><b>📷 Choose a photo</b><input type="file" accept="image/*"></span>
@@ -136,8 +139,8 @@ export function boot(cfg) {
   inputs.forEach((i) => (i.value = P[i.name]));
   const linkBox = sheet.querySelector('.link'), wa = sheet.querySelector('[data-a=wa]');
   const shareUrl = () => {
-    const u = new URL(location.pathname, location.origin);
-    for (const k of ['to', 'from', 'msg']) if (P[k]) u.searchParams.set(k, P[k]);
+    const u = new URL(BASE_PATH, location.origin);
+    for (const k of ['to', 'from', 'msg', ...fieldNames]) if (P[k]) u.searchParams.set(k, P[k]);
     if (P.photo) u.hash = 'p=' + P.photo.split(',')[1].replace(/\+/g, '-').replace(/\//g, '_');
     return u.toString();
   };
@@ -155,11 +158,10 @@ export function boot(cfg) {
   const prepareShort = () => {
     clearTimeout(shortTimer); linkBox.textContent = 'Preparing your short link…';
     const long = shareUrl();
-    shortTimer = setTimeout(async () => { const s = await shortLink(long); if (long === shareUrl()) linkBox.textContent = s; }, 1500);
+    shortTimer = setTimeout(async () => { const s = await shortLink(long); if (long === shareUrl()) { linkBox.textContent = s; showShortInAddressBar(s); } }, 1500);
   };
   const short = () => shortLink(shareUrl());
   const sync = () => {
-    history.replaceState(null, '', shareUrl().replace(location.origin, ''));
     renderCard(); card.classList.add('show');
     if (sheet.classList.contains('open')) prepareShort();
   };
@@ -169,6 +171,10 @@ export function boot(cfg) {
     if (w) w.location = link; else location.href = link;
   };
   inputs.forEach((i) => i.addEventListener('input', () => { P[i.name] = clean(i.value, +i.maxLength); sync(); }));
+  // fields that reshape the scene (e.g. the year) rebuild it once the value is final
+  for (const f of cfg.fields ?? []) if (f.reload) sheet.querySelector(`[name=${f.name}]`).addEventListener('change', () => {
+    if (!f.valid || f.valid(P[f.name])) location.href = shareUrl(); else toast(f.invalidText ?? 'Please check this value');
+  });
   const openSheet = (o) => { sheet.classList.toggle('open', o); back.classList.toggle('open', o); if (o) { sync(); prepareShort(); inputs[0].focus(); } };
   shareBtn.onclick = () => openSheet(!sheet.classList.contains('open'));
   back.onclick = () => openSheet(false);
@@ -179,6 +185,7 @@ export function boot(cfg) {
     else { await navigator.clipboard.writeText(data.url); toast('Link copied'); }
   };
   sync(); card.classList.remove('show');
+  restoreShortFromQuery();
 
   document.body.append(veil, tl, tr, hint, credit, card, back, sheet);
   footer();
@@ -217,12 +224,14 @@ export function boot(cfg) {
     ctx.onResize?.();
   });
   if (P.photo) firePhoto(false);
+  // Story pace: every scene plays a bit quicker than real time (?speed=1 for the original pace).
+  const SPEED = Math.min(3, Math.max(0.25, +(qs.get('speed') ?? cfg.speed ?? 1.4) || 1.4));
   const startAt = +(qs.get('t') ?? 0);
   t = startAt;
   let firstFrame = true;
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (!paused) t += dt;
+    if (!paused) t += dt * SPEED;
     ctx.t = t;
     for (const f of frames) f(t, paused ? 0 : dt, now / 1000);
     if (cfg.revealAt != null && t > cfg.revealAt) ctx.showCard();

@@ -1,6 +1,6 @@
 // Love letter studio. Write a letter, pick a template, add a photo, share a link.
 // The letter is compressed into ?l=..., the photo into the #hash; sharing saves that link privately and sends a short /s/<id> link.
-import { shrinkPhoto, footer, shortLink } from '/assets/util.js';
+import { shrinkPhoto, footer, shortLink, restoreShortFromQuery } from '/assets/util.js';
 
 const TEMPLATES = [
   { id: 'envelope', name: 'Sealed envelope', note: 'break the wax seal' },
@@ -173,7 +173,7 @@ const params = new URLSearchParams(location.search);
 
 async function viewer(state) {
   document.title = state.to ? `A letter for ${state.to} 💌` : 'A love letter 💌';
-  app.innerHTML = `<div class="viewer"><div class="float"><button class="btn" id="again">↻ Read again</button><a class="btn primary" href="${location.pathname}">✍️ Write your own</a></div><div class="stage"></div></div>`;
+  app.innerHTML = `<div class="viewer"><div class="float"><button class="btn" id="again">↻ Read again</button><a class="btn primary" href="/love/letter">✍️ Write your own</a></div><div class="stage"></div></div>`;
   const stage = app.querySelector('.stage');
   render(stage, state, { animate: true });
   footer();
@@ -241,7 +241,7 @@ function editor(state) {
 (async () => {
   const l = params.get('l');
   if (l) {
-    try { const s = await decode(l); s.photo = photoFromHash(); return viewer(s); }
+    try { const s = await decode(l); s.photo = photoFromHash(); restoreShortFromQuery(); return viewer(s); }
     catch { /* broken link: fall through to the editor */ }
   }
   footer();
