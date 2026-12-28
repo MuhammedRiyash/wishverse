@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wishverse · 3D wishes for the ones you love</title>
+<meta name="description" content="Interactive 3D greetings for lovers and every festival. Add their name, a message and a photo, then share one link.">
+<meta name="theme-color" content="#0b0710">
+<link rel="canonical" href="https://wishverse.vercel.app/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💞</text></svg>">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Wishverse">
+<meta property="og:title" content="Wishverse · 3D wishes for the ones you love">
+<meta property="og:description" content="Interactive 3D greetings for lovers and every festival. Add their name, a message and a photo, then share one link.">
+<meta property="og:url" content="https://wishverse.vercel.app/">
+<meta property="og:image" content="https://wishverse.vercel.app/og/home.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/assets/hub.css">
+
+</head>
+<body>
+<canvas id="sky"></canvas>
+<header class="top"><a class="brand" href="/">✦ Wishverse</a><nav><a href="/love">Love</a><a href="/festivals">Festivals</a><a href="/love/letter">Love letter</a></nav></header>
+<main>
+  <section class="hero">
+    <p class="eyebrow">made with code, sent with love</p>
+    <h1>Wishes that <em>glow</em>, bloom and fly.</h1>
+    <p class="lead">Interactive 3D greetings for lovers and every festival. Add their name, a message and a photo, then share one link.</p>
+    <ol class="how"><li><b>1</b>Pick a wish</li><li><b>2</b>Tap <em>✦ Make it yours</em>: name, message, photo</li><li><b>3</b>Share the link. Nothing is uploaded.</li></ol>
+  </section>
+  <section class="group" id="love"><div class="ghead"><h2>💞 For the one you love</h2><a href="/love">/love</a></div><p>Gardens that never wilt, roses that bloom in code, letters sealed with wax.</p>
+  <div class="grid"><a class="xp" href="/love/garden" style="--a:#ff6fa8;--b:#5b2bff">
+  <span class="glow"></span><span class="emo">🌸</span>
+  <span class="txt"><b>Her Garden</b><small>A heart-shaped meadow of fairy-light flowers; the petals float up into their name or your photo.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/love/rose-bouquet" style="--a:#ff3d6e;--b:#5a0a1e">
+  <span class="glow"></span><span class="emo">🌹</span>
+  <span class="txt"><b>Rose Bouquet</b><small>Thirty-six roses built from glowing particles bloom in a kraft-paper bouquet.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/love/heart" style="--a:#ff2e55;--b:#2a0010">
+  <span class="glow"></span><span class="emo">❤️</span>
+  <span class="txt"><b>Heart of Words</b><small>A beating 3D heart written with “I love you” in 30+ languages.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/love/universe" style="--a:#ff8fc4;--b:#1a1450">
+  <span class="glow"></span><span class="emo">🪐</span>
+  <span class="txt"><b>Universe of “I miss you”</b><small>Words fly in from deep space and orbit a sun (or your photo).</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/love/sakura" style="--a:#8bff9e;--b:#ff8fb8">
+  <span class="glow"></span><span class="emo">🌳</span>
+  <span class="txt"><b>Code Sakura</b><small>A tree grows out of glowing code, turns to wood, blossoms, then rains petals.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/love/gypsophila" style="--a:#ffc98a;--b:#3a2a10">
+  <span class="glow"></span><span class="emo">🌼</span>
+  <span class="txt"><b>Golden Gypsophila</b><small>Baby’s breath blooms in golden light over a black mirror floor.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/love/letter" style="--a:#ffd27a;--b:#ff6fa8">
+  <span class="glow"></span><span class="emo">💌</span>
+  <span class="txt"><b>Love Letter Studio</b><small>Write a letter, pick from 8 templates (wax-sealed envelope, parchment, midnight stars…) and send it as a link.</small></span><span class="go">Open →</span></a></div></section>
+<section class="group" id="festivals"><div class="ghead"><h2>🪔 For every festival</h2><a href="/festivals">/festivals</a></div><p>Pongal mornings, Eid nights, fireworks at midnight and candles to blow out.</p>
+  <div class="grid"><a class="xp" href="/festivals/new-year" style="--a:#ffd166;--b:#1b2a6b">
+  <span class="glow"></span><span class="emo">🎆</span>
+  <span class="txt"><b>New Year</b><small>Count down 3, 2, 1 in particles, then the sky over the city explodes in fireworks.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/pongal" style="--a:#ffb627;--b:#d62839">
+  <span class="glow"></span><span class="emo">🌾</span>
+  <span class="txt"><b>Pongal</b><small>Dawn, a kolam that draws itself, sugarcane, and the pot that boils over: Pongalo Pongal!</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/republic-day" style="--a:#ff9933;--b:#138808">
+  <span class="glow"></span><span class="emo">🇮🇳</span>
+  <span class="txt"><b>Republic Day</b><small>Tricolour jets over India Gate, a glowing Ashoka Chakra and a shower of marigolds.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/independence-day" style="--a:#ff9933;--b:#3a86ff">
+  <span class="glow"></span><span class="emo">🪁</span>
+  <span class="txt"><b>Independence Day</b><small>The flag is hoisted and unfurls in petals while hundreds of kites dance over the fort.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/ramadan" style="--a:#ffc870;--b:#1a1450">
+  <span class="glow"></span><span class="emo">🌙</span>
+  <span class="txt"><b>Ramadan</b><small>The crescent is sighted, lanterns light up and float into a starry sky.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/bakrid" style="--a:#ffcf6e;--b:#0f3b3b">
+  <span class="glow"></span><span class="emo">✨</span>
+  <span class="txt"><b>Eid al-Adha (Bakrid)</b><small>A golden rosette of Islamic geometry assembles over desert dunes at dusk.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/milad-un-nabi" style="--a:#3ddc84;--b:#0a2a18">
+  <span class="glow"></span><span class="emo">🕌</span>
+  <span class="txt"><b>Milad-un-Nabi</b><small>A green dome glows, rays of light rise and thousands of lights drift up.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/christmas" style="--a:#ff4d4d;--b:#0b3a1c">
+  <span class="glow"></span><span class="emo">🎄</span>
+  <span class="txt"><b>Christmas</b><small>A tree written with “Merry Christmas” in 29 languages, lights, gifts and snow.</small></span><span class="go">Open →</span></a>
+<a class="xp" href="/festivals/birthday" style="--a:#ff7ab6;--b:#7cf0ff">
+  <span class="glow"></span><span class="emo">🎂</span>
+  <span class="txt"><b>Birthday</b><small>Make a wish and really blow out the candles (mic!), then confetti, balloons and their name in lights.</small></span><span class="go">Open →</span></a></div></section>
+</main>
+<script type="module">
+import { footer } from '/assets/util.js';
+footer({ inline: true });
+const c = document.getElementById('sky'), x = c.getContext('2d'); let W, H; const S = Array.from({ length: 220 }, () => [Math.random(), Math.random(), Math.random() * 1.3 + .2, Math.random() * 6]);
+const size = () => { W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; }; size(); addEventListener('resize', size);
+const loop = (t) => { x.clearRect(0, 0, W, H); for (const [a, b, r, p] of S) { x.globalAlpha = .3 + .7 * Math.abs(Math.sin(t * .0008 + p)); x.fillStyle = '#fff'; x.beginPath(); x.arc(a * W, b * H, r * devicePixelRatio, 0, 7); x.fill(); } requestAnimationFrame(loop); };
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
