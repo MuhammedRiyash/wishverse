@@ -194,7 +194,7 @@ function editor(state) {
       <div class="two"><label class="field"><span>Closing</span><input name="closing" maxlength="${MAX.closing}" placeholder="Forever yours,"></label>
         <label class="field"><span>P.S. (optional)</span><input name="ps" maxlength="${MAX.ps}" placeholder="Look under your pillow"></label></div>
       <div class="field"><span>Photo (optional)</span><label class="photo"><img alt=""><b>📷 Add a photo of you two</b><input type="file" accept="image/*"><button class="rm" type="button">Remove</button></label></div>
-      <div class="actions"><button class="btn primary" id="share">💌 Share letter</button><button class="btn" id="copy">Copy link</button><button class="btn" id="wa">WhatsApp</button><a class="btn" id="open" target="_blank" rel="noopener">Open as they will see it ↗</a></div>
+      <div class="actions"><button class="btn primary" id="share">💌 Share letter</button><div class="sub-actions"><button class="btn" id="copy">Copy link</button><button class="btn" id="wa">WhatsApp</button><a class="btn" id="open" target="_blank" rel="noopener">👀 Preview ↗</a></div></div>
       <div class="linkbox" id="link"></div>
     </aside>
     <main class="preview"><div class="tag">Live preview <button id="play">▶ play animation</button></div><div class="stage"></div></main>
